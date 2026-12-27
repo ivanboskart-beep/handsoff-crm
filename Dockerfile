@@ -1,0 +1,11 @@
+FROM php:8.2-cli
+RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libzip-dev libonig-dev unzip curl ca-certificates \
+ && docker-php-ext-install -j"$(nproc)" intl mysqli pdo_mysql zip mbstring \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY . .
+RUN composer install --no-dev --no-interaction --optimize-autoloader --no-progress
+RUN php -r 'file_put_contents("/entrypoint.sh", gzdecode(base64_decode("H4sICKdhMWsCA2NybWFwcC1lbnRyeS5zaAClVm1v4kYQ/u5fMdm6CSQyxrn2GoEc1QSkRA3EhaD0lKTWYi/xKn7rrh3ycvz3ztokQGLdSXdCQuzMM+87z/LLjjnjiSlDTbIcjEJzbP3FcV2vfzbuGCbNsmUX+ijrO5fOShjQnC61+D7gAowMiN43F4LndBYxovE5XMMOGMGW3IzSO0ngtgt5yBLwMzAoApw1oEW2DQgcHpsBezCTIoq6MOf1AU2f+iEjdcG2RJJJydPknbTIopQG77EBmxV3MyqIJmIwxHwrUdKFKAFDbpe9DdHytPDDEtFiyQOaKEeVn5Vg7aMUrFWarzrnEPj6Fdgjz8FSLd2BO8Gwaf8BTqQlmS9Y/hd72vSoGqvBqRpVzzu9mFx2DP1l+GXy93l1sA7/aLXxYy1xom4Fcy/Ga1h1+PSp/VkhRhVi5AwHbwh1B3rOBAW+iJdLDaYVaDoZjN9A1UG5uFoFcSaTdRA8XF2M+wqhQQ8RJ+Ohp5x60/G5go2ds/Mr54vnTnvnZyde/2LonI06B2GeZ7Jjmnqt3lTxlLdex1BIBL7V29FfqtKO2kftpYlhB6uwTn94NvIG6AAj0yDmyZ/skcZZxFp+GqsmWFvIqhmOAqIX92pLuVGZBuUWGM84H/dqfe3RguiNLMRBCthjfpgCLt9hyB4bgiZBGnuzp5zJxudms7vXdKi1Q8qbDyWUXGPXb4EnMqdRBMHM1k87umvqIygkE7Y+BRZTHtn6ALKFrSJrcImTbjSso3a7DQfQ0HX4FQ7x0Gw2NSgzmcBGpy5dMHLIilnEfZBPMmexKZi62Kyl0MdmHmembOGG4X7uWrALE1vfwYLtdhcWIY8YFq5zMKIcfmuryoMU/EJEeN3nYKTwttNAPg7q0jVX5RHY3YWZYPS+i76xBH5gYVdARgz3wFJuE6bBiV0m5L9umH6iwV2j+fIa8hyMGQrB8NV3bUTdwl0DyQIwEtiTZms/oTGziS/F3MNp5J46E3igUYHim8b1v+R2/6ZJWvvmjWVme2gdMormmBWOPsds7+C1DuzyKpWtTIx/wMWthG+1oOTZGZUMDEP9NNAPS/w0YPAuOVvPyUdQjF/2nLMokB+VgeAPeGeGT7iTvCZAlgosxK1xS8JU5lXU0zr1a9a2PqpTq6taWU/r1BmVcpGKwNZxbzavy/vGqqfpZ5qL5j/YV4KmK3W1/vhaVsxwikssL+ZzQPGyzlL1xcOzrfdq1MjjXKRJzJLczkQaFH6OT9ZHHHJJzLxyvAEV999pk2Krn2nUnCdchj/aq0o1sup0r2z17XugCPRjC3jMnpEB7EEh0oyZw1T66eJdJ+45sow+2f4jsaD4pm4Lte89roqLaiiYBdUrXUPOc6xMMQpgcglIpE/IUxBFAgv+TEVANKT1RsWXnZIjFbvKTI0THXWw9Hs4Pi7/Y+BPJhTjkpJyXznw94oDm7sae2T+hj0u2IPiDLWn0C4n2saj2mgsafMtJNr//Isnn/8JAAA=")));' && chmod +x /entrypoint.sh
+EXPOSE 8080
+CMD ["/entrypoint.sh"]
